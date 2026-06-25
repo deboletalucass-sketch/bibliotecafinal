@@ -1,0 +1,47 @@
+{% extends "biblioteca/base.html" %}
+{% block title %}Catálogo de Livros{% endblock %}
+{% block content %}
+    <h1>Catálogo de Livros</h1>
+    <a href="{% url 'biblioteca:livro_create' %}">+ Novo livro</a>
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Disponíveis</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for livro in livros %}
+            <tr>
+                <td>
+                    {% if livro.capa %}
+                        <img class="capa-thumb" src="{{ livro.capa.url }}" alt="Capa de {{ livro.titulo }}">
+                    {% else %}
+                        <span class="capa-placeholder">sem capa</span>
+                    {% endif %}
+                </td>
+                <td><a href="{% url 'biblioteca:livro_detail' livro.pk %}">{{ livro.titulo }}</a></td>
+                <td>{{ livro.autor }}</td>
+                <td>{{ livro.quantidade_disponivel }} / {{ livro.quantidade_total }}</td>
+                <td>
+                    <a href="{% url 'biblioteca:livro_update' livro.pk %}">Editar</a>
+                    <a href="{% url 'biblioteca:livro_delete' livro.pk %}">Excluir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">Nenhum livro cadastrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div>
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+    </div>
+    {% endif %}
+{% endblock %}

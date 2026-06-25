@@ -1,0 +1,39 @@
+{% extends "biblioteca/base.html" %}
+{% block title %}Minhas Reservas{% endblock %}
+{% block content %}
+    <h1>Minhas Reservas</h1>
+    <a href="{% url 'biblioteca:reserva_create' %}">+ Nova reserva</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Livro</th>
+                <th>Data da reserva</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reserva in reservas %}
+            <tr>
+                <td><a href="{% url 'biblioteca:reserva_detail' reserva.pk %}">{{ reserva.livro.titulo }}</a></td>
+                <td>{{ reserva.data_reserva }}</td>
+                <td>{{ reserva.get_status_display }}</td>
+                <td>
+                    <a href="{% url 'biblioteca:reserva_update' reserva.pk %}">Editar</a>
+                    <a href="{% url 'biblioteca:reserva_delete' reserva.pk %}">Excluir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Nenhuma reserva encontrada.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div>
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+    </div>
+    {% endif %}
+{% endblock %}
